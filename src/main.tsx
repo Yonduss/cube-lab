@@ -1,18 +1,18 @@
-import { cube3x3x3 } from 'cubing/puzzles';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { App } from './App';
+import { CubeLab } from './CubeLab';
+import { defaultPuzzle, puzzles } from './puzzles';
 import './styles.css';
 
 const root = createRoot(document.getElementById('root')!);
 
 root.render(<p className="startup-message" role="status">Loading cube…</p>);
 
-void cube3x3x3.kpuzzle().then(
+void puzzles[defaultPuzzle].loader.kpuzzle().then(
   (puzzle) => {
     root.render(
       <StrictMode>
-        <App solvedPattern={puzzle.defaultPattern()} />
+        <CubeLab solvedPattern={puzzle.defaultPattern()} />
       </StrictMode>,
     );
   },

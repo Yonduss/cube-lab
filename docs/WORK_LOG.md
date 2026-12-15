@@ -96,3 +96,8 @@ See the [project plan](PROJECT_PLAN.md) for acceptance criteria and the [deploym
    - Matched face labels to the 3D sticker palette. Paused puzzle input during confetti and discarded moves queued beyond the solving turn.
    - Verified the input lock and release, queued solve recovery, reduced motion, and full production solves with desktop and emulated touch input.
    - date: 2026-11-28
+20. **Cube selector and 2×2**
+   - Added a native selector with 3×3 as the default and 2×2 as the second puzzle. A switch starts with a solved cube, cleared move history, and an idle timer.
+   - Shared turns, shortcuts, and timed solves across both puzzles. Used a separate scramble event for each size and neutral face labels for the centerless 2×2.
+   - Verified 2×2 moves and inverses, an actual scramble and timed solve, layer highlighting, and switching on desktop and emulated touch. Verified that a delayed scramble or queued turns cannot modify the replacement puzzle.
+   - date: 2026-12-15

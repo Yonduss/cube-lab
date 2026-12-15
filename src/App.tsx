@@ -2,14 +2,15 @@ import { Alg, Move } from 'cubing/alg';
 import type { KPattern } from 'cubing/kpuzzle';
 import { setTwistyDebug, TwistyPlayer } from 'cubing/twisty';
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
-import type { PointerEvent } from 'react';
+import type { Dispatch, PointerEvent, SetStateAction } from 'react';
 import { addFaceHighlight } from './faceHighlight';
 import { FaceGuide } from './FaceGuide';
 import {
   faceNames, findAction, isUtilityAction, readBindings, saveBindings, shortcutFromEvent,
   type Bindings, type Control, type CubeFace, type UtilityAction,
 } from './cubeControls';
-import { generateScramble, readPosition, savePosition, type CubeMove } from './cubePosition';
+import { generateScramble, savePosition, type CubeMove } from './cubePosition';
+import { defaultPuzzle, isPuzzleId, puzzles, type PuzzleId } from './puzzles';
 import { ThemePicker } from './ThemePicker';
 import { TurnHelp } from './TurnHelp';
 import { TurnControls } from './TurnControls';
@@ -25,7 +26,22 @@ const solvedOptions = { ignorePuzzleOrientation: true, ignoreCenterOrientation: 
 
 type AcceptedMove = { id: number; move: CubeMove; acceptedAt: number };
 
-export function App({ solvedPattern }: { solvedPattern: KPattern }) {
+export function App({
+  id, solvedPattern, initialPosition, focusViewer, loadingPuzzle, loadError, onSelectPuzzle,
+  animateTurns, setAnimateTurns, showLabels, setShowLabels,
+}: {
+  id: PuzzleId;
+  solvedPattern: KPattern;
+  initialPosition: Alg;
+  focusViewer: boolean;
+  loadingPuzzle?: PuzzleId;
+  loadError: string;
+  onSelectPuzzle: (id: PuzzleId) => void;
+  animateTurns: boolean;
+  setAnimateTurns: Dispatch<SetStateAction<boolean>>;
+  showLabels: boolean;
+  setShowLabels: Dispatch<SetStateAction<boolean>>;
+}) {
   const viewer = useRef<HTMLDivElement>(null);
   const player = useRef<TwistyPlayer>(null);
   const rearViewRequested = useRef(false);
@@ -35,7 +51,7 @@ export function App({ solvedPattern }: { solvedPattern: KPattern }) {
   const pendingMove = useRef<AcceptedMove | null>(null);
   const moveQueue = useRef<AcceptedMove[]>([]);
   const startAnimatedMove = useRef<((move: AcceptedMove) => void) | null>(null);
-  const [algorithm, setAlgorithm] = useState(readPosition);
+  const [algorithm, setAlgorithm] = useState(initialPosition);
   const completedMoves = useRef(algorithm);
   const [attempt, setAttempt] = useState<SolveAttempt>({ phase: 'idle' });
   const currentAttempt = useRef(attempt);
@@ -49,15 +65,11 @@ export function App({ solvedPattern }: { solvedPattern: KPattern }) {
   const [scrambleError, setScrambleError] = useState(false);
   const [recentMoves, setRecentMoves] = useState<{ id: number; move: CubeMove }[]>([]);
   const [showBack, setShowBack] = useState(false);
-  const [showLabels, setShowLabels] = useState(true);
   const [highlightedFace, setHighlightedFace] = useState<CubeFace | null>(null);
   const [atDefaultView, setAtDefaultView] = useState(true);
   const [showOrbitHint, setShowOrbitHint] = useState(true);
   const [bindings, setBindings] = useState(readBindings);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [animateTurns, setAnimateTurns] = useState(
-    () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-  );
   const showGuide = atDefaultView && showLabels;
   const isHighlighting = highlightedFace !== null;
   const controlsLocked = isHighlighting || scrambling || celebrating;
@@ -66,11 +78,15 @@ export function App({ solvedPattern }: { solvedPattern: KPattern }) {
   const position = solvedPattern.applyAlg(algorithm);
   const isSolved = position.experimentalIsSolved(solvedOptions);
 
+  useEffect(() => {
+    if (focusViewer) viewer.current?.focus({ preventScroll: true });
+  }, [focusViewer]);
+
   const recordPosition = useCallback((next: Alg) => {
     completedMoves.current = next;
     setAlgorithm(next);
-    savePosition(next);
-  }, []);
+    if (id === defaultPuzzle) savePosition(next);
+  }, [id]);
 
   const recordAttempt = useCallback((next: SolveAttempt) => {
     currentAttempt.current = next;
@@ -109,7 +125,7 @@ export function App({ solvedPattern }: { solvedPattern: KPattern }) {
   useEffect(() => {
     setTwistyDebug({ shareAllNewRenderers: 'always' });
     const cube = new TwistyPlayer({
-      puzzle: '3x3x3',
+      puzzle: id,
       visualization: '3D',
       background: 'none',
       hintFacelets: 'none',
@@ -182,7 +198,7 @@ export function App({ solvedPattern }: { solvedPattern: KPattern }) {
       cube.remove();
       player.current = null;
     };
-  }, [completeMoves]);
+  }, [completeMoves, id]);
 
   useEffect(() => {
     const cube = player.current;
@@ -233,7 +249,7 @@ export function App({ solvedPattern }: { solvedPattern: KPattern }) {
       clearHighlight();
       setHighlightedFace(null);
     }, highlightDuration);
-    void addFaceHighlight(cube, highlightedFace).then((remove) => {
+    void addFaceHighlight(cube, id, highlightedFace).then((remove) => {
       if (cancelled) {
         remove();
         return;
@@ -249,7 +265,7 @@ export function App({ solvedPattern }: { solvedPattern: KPattern }) {
       window.clearTimeout(timer);
       clearHighlight();
     };
-  }, [highlightedFace]);
+  }, [highlightedFace, id]);
 
   function noteMovement() {
     setShowOrbitHint(false);
@@ -349,7 +365,7 @@ export function App({ solvedPattern }: { solvedPattern: KPattern }) {
 
     try {
       const next = await Promise.race([
-        generateScramble(),
+        generateScramble(id),
         new Promise<never>((_, reject) => {
           timeout = window.setTimeout(() => reject(new Error('Scramble generation timed out.')), scrambleTimeout);
         }),
@@ -436,9 +452,22 @@ export function App({ solvedPattern }: { solvedPattern: KPattern }) {
         </div>
       </header>
 
-      <section className="stage" aria-labelledby="puzzle-title">
+      <section className="stage" aria-label="Cube viewer">
         <div className="stage-header">
-          <h2 id="puzzle-title">3 × 3 × 3</h2>
+          <select
+            className="puzzle-selector"
+            aria-label="Select cube"
+            value={loadingPuzzle ?? id}
+            disabled={loadingPuzzle !== undefined}
+            onChange={(event) => {
+              const next = event.currentTarget.value;
+              if (isPuzzleId(next)) onSelectPuzzle(next);
+            }}
+          >
+            {Object.entries(puzzles).map(([value, puzzle]) => (
+              <option key={value} value={value}>{puzzle.name}</option>
+            ))}
+          </select>
           <p className="sr-only" role="status">
             {positionLabel}
           </p>
@@ -448,6 +477,7 @@ export function App({ solvedPattern }: { solvedPattern: KPattern }) {
           <div
             className="cube-viewer"
             ref={viewer}
+            tabIndex={-1}
             onPointerDown={startOrbit}
             onPointerMove={orbitView}
             onPointerUp={endOrbit}
@@ -455,7 +485,7 @@ export function App({ solvedPattern }: { solvedPattern: KPattern }) {
             onLostPointerCapture={endOrbit}
           />
           {showGuide && (
-            <FaceGuide activeFace={highlightedFace} centers={position.patternData.CENTERS.pieces} disabled={turning || controlsLocked} onHighlight={highlightFace} />
+            <FaceGuide activeFace={highlightedFace} centers={position.patternData.CENTERS?.pieces} disabled={turning || controlsLocked} onHighlight={highlightFace} />
           )}
           <div className="move-summary">
             {recentMoves.length > 0 && (
@@ -475,6 +505,8 @@ export function App({ solvedPattern }: { solvedPattern: KPattern }) {
         </div>
         <div className="viewer-messages">
           <p className="orbit-hint" data-visible={showOrbitHint && !controlsLocked}>Drag or swipe to orbit.</p>
+          {loadingPuzzle && <p role="status">Loading cube…</p>}
+          {loadError && <p className="scramble-error" role="alert">{loadError}</p>}
           {scrambleError && <p className="scramble-error" role="alert">Could not scramble the cube. Reload the page to try again.</p>}
         </div>
       </section>

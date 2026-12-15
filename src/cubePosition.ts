@@ -1,5 +1,6 @@
 import { Alg } from 'cubing/alg';
 import type { FaceTurn } from './cubeControls';
+import { puzzles, type PuzzleId } from './puzzles';
 
 export type CubeMove = FaceTurn | 'x2' | 'y';
 
@@ -24,7 +25,7 @@ export function savePosition(algorithm: Alg) {
   }
 }
 
-export async function generateScramble(): Promise<Alg> {
+export async function generateScramble(id: PuzzleId): Promise<Alg> {
   const { randomScrambleForEvent } = await import('cubing/scramble');
-  return randomScrambleForEvent('333');
+  return randomScrambleForEvent(puzzles[id].event);
 }

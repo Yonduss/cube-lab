@@ -7,7 +7,7 @@ const centerColors = ['white', 'orange', 'green', 'red', 'blue', 'yellow'];
 
 export function FaceGuide({ activeFace, centers, disabled, onHighlight }: {
   activeFace: CubeFace | null;
-  centers: number[];
+  centers?: number[];
   disabled: boolean;
   onHighlight: (face: CubeFace) => void;
 }) {
@@ -22,7 +22,7 @@ export function FaceGuide({ activeFace, centers, disabled, onHighlight }: {
             aria-disabled={disabled}
             tabIndex={disabled && activeFace !== letter ? -1 : undefined}
             data-active={activeFace === letter}
-            data-color={centerColors[centers[center]]}
+            data-color={centers && centerColors[centers[center]]}
             onClick={() => { if (!disabled) onHighlight(letter); }}
           >
             {letter}

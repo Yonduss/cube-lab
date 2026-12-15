@@ -75,6 +75,17 @@ h1 {
   padding: 1rem 1.25rem 0;
 }
 
+.puzzle-selector {
+  justify-self: start;
+  min-height: 2.5rem;
+  padding-inline: 0.5rem;
+  border: 1px solid var(--button-border);
+  border-radius: 0.5rem;
+  background: var(--button);
+  color: var(--ink);
+  font: 650 0.875rem system-ui, sans-serif;
+}
+
 .solve-timer {
   grid-row: 1;
   grid-column: 2;
@@ -172,6 +183,11 @@ h2 {
 .cube-viewer {
   height: 100%;
   touch-action: none;
+}
+
+.cube-viewer:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
 }
 
 .cube-viewer twisty-player {
