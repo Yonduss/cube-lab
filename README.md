@@ -2,7 +2,7 @@
 
 Cube Lab is a browser-based playground for twisty puzzles. It gives GitHub profile visitors a way to explore the puzzles that shaped how I approach software engineering.
 
-The 3×3 playground supports camera orbit, all six face turns, random-state scrambles, timed solves, puzzle reset, and customizable keyboard shortcuts.
+The 3×3 and 2×2 playground supports camera orbit, all six face turns, random-state scrambles, timed solves, puzzle reset, and customizable keyboard shortcuts.
 
 ## Run locally
 
@@ -17,14 +17,15 @@ Open the local URL printed by Vite. To check the production build, run `npm run 
 
 ### Vite warning about `search-worker-entry.js`
 
-When you first use **Scramble** after opening the app, Vite can report that `node_modules/.vite/deps/search-worker-entry.js` does not exist. Vite's development optimizer gives the worker a filename with a hash. In Chromium, the first request returned `404` and cubing.js loaded the worker successfully from the alternate path.
+Earlier builds could report that `node_modules/.vite/deps/search-worker-entry.js` does not exist. Vite's development optimizer gives the worker a filename with a hash. The app now tries that optimized worker path first in development.
 
-- If the scramble completes and face turns work again, you can continue using the development server with the current configuration. The warning's `optimizeDeps.exclude` suggestion is optional in this case.
-- If the app shows **Could not scramble the cube**, reload the page and try once more. If the problem persists, check the browser's Network panel for the other `search-worker-entry` requests and record their status codes.
+If the warning continues after updating, restart the development server and reload the page. If Scramble still fails, check the browser's Network panel for `search-worker-entry` requests and their status codes.
 
 The production build bundles the worker separately. To check it at the GitHub Pages project path, run `npm run build -- --base=/cube-lab/` and `npm run preview -- --base=/cube-lab/`. Open the preview under `/cube-lab/` and try **Scramble** from Turn controls.
 
 ## Controls
+
+Use the selector at the top left of the viewer to switch between the default 3×3 and the 2×2. Switching opens a solved cube and clears the timer and recent moves. Both cubes use the same shortcuts. When the selector has keyboard focus, use the arrow keys to navigate its options.
 
 Use the buttons in **Turn controls** or press the shortcut shown on each keycap. Turn directions are as seen when looking straight at the selected face.
 
@@ -37,7 +38,7 @@ Use the buttons in **Turn controls** or press the shortcut shown on each keycap.
 | Camera | `0` to reset the view, `8` to toggle the rear view |
 | Cube orientation | `7` to rotate the front, `9` to flip the cube |
 
-Drag or swipe the cube to orbit the camera. In the default view, each face label shows the color of its center sticker. Select a label to highlight that layer. Rotate front and Flip cube change which face the move letters refer to. The viewer shows the three most recent moves.
+Drag or swipe the cube to orbit the camera. In the default view, 3×3 face labels match their center stickers. The 2×2 labels use its solved face colors and follow whole-cube rotations. Select a label to highlight its layer. Rotate front and Flip cube change which face the move letters refer to. The viewer shows the three most recent moves.
 
 To change a shortcut, open **Keyboard settings**, select a keycap, and press a new shortcut. Use **Save** to apply changes or **Cancel** to discard them. **Restore defaults** loads the default assignments for review before saving.
 
@@ -48,7 +49,7 @@ To change a shortcut, open **Keyboard settings**, select a keycap, and press a n
 3. Solve the cube with face turns. During the timed solve, the number below the recent moves counts each applied quarter turn. Camera movement and whole-cube reorientation leave the count unchanged.
 4. When you solve the cube, the final time and turn count stay in the result until the next successful scramble or Reset. When the system allows motion, confetti plays once and the cube controls pause until it finishes.
 
-**Reset** restores the cube and clears the timer. To start another timed solve, scramble again. Free play and positions restored after a reload are untimed. The browser saves your last completed cube position and shortcuts.
+**Reset** restores the cube and clears the timer. To start another timed solve, scramble again. Reload opens the 3×3, restores its saved position for untimed play, and keeps your shortcuts. The 2×2 position belongs to the current session.
 
 ## Project documents
 
