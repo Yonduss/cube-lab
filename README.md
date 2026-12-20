@@ -17,16 +17,15 @@ Open the local URL printed by Vite. To check the production build, run `npm run 
 
 ### Vite warning about `search-worker-entry.js`
 
-When you first use **Scramble** after opening the app, Vite can report that `node_modules/.vite/deps/search-worker-entry.js` does not exist. Vite's development optimizer gives the worker a filename with a hash. In Chromium, the first request returned `404` and cubing.js loaded the worker successfully from the alternate path.
+Earlier builds could report that `node_modules/.vite/deps/search-worker-entry.js` does not exist. Vite's development optimizer gives the worker a filename with a hash. The app now tries that optimized worker path first in development.
 
-- If the scramble completes and face turns work again, you can continue using the development server with the current configuration. The warning's `optimizeDeps.exclude` suggestion is optional in this case.
-- If the app shows **Could not scramble the cube**, reload the page and try once more. If the problem persists, check the browser's Network panel for the other `search-worker-entry` requests and record their status codes.
+If the warning continues after updating, restart the development server and reload the page. If Scramble still fails, check the browser's Network panel for `search-worker-entry` requests and their status codes.
 
 The production build bundles the worker separately. To check it at the GitHub Pages project path, run `npm run build -- --base=/cube-lab/` and `npm run preview -- --base=/cube-lab/`. Open the preview under `/cube-lab/` and try **Scramble** from Turn controls.
 
 ## Controls
 
-Use the selector at the top left of the viewer to switch between the default 3×3 and the 2×2. Switching opens a solved cube and clears the timer and recent moves. Both cubes use the same shortcuts.
+Use the selector at the top left of the viewer to switch between the default 3×3 and the 2×2. Switching opens a solved cube and clears the timer and recent moves. Both cubes use the same shortcuts. When the selector has keyboard focus, use the arrow keys to navigate its options.
 
 Use the buttons in **Turn controls** or press the shortcut shown on each keycap. Turn directions are as seen when looking straight at the selected face.
 

@@ -27,5 +27,10 @@ export function savePosition(algorithm: Alg) {
 
 export async function generateScramble(id: PuzzleId): Promise<Alg> {
   const { randomScrambleForEvent } = await import('cubing/scramble');
+  if (import.meta.env.DEV) {
+    const { setSearchDebug } = await import('cubing/search');
+    // Vite's dependency optimizer rewrites the worker's dynamic import to its hashed filename.
+    setSearchDebug({ prioritizeEsbuildWorkaroundForWorkerInstantiation: true });
+  }
   return randomScrambleForEvent(puzzles[id].event);
 }

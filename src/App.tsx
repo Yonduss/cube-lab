@@ -410,7 +410,9 @@ export function App({
   const onShortcut = useEffectEvent((event: KeyboardEvent) => {
     if (controlsLocked || scrambleRequest.current || celebrationTimer.current !== undefined || settingsOpen || event.defaultPrevented) return;
     const target = event.target;
-    if (target instanceof HTMLElement && (target.isContentEditable || target.closest('input, textarea, select, [role="textbox"]'))) return;
+    if (target instanceof HTMLElement && (target.isContentEditable || target.closest('input, textarea, [role="textbox"]'))) return;
+    // Keep arrow navigation available in the native cube selector.
+    if (target instanceof HTMLSelectElement && event.key.startsWith('Arrow')) return;
 
     const shortcut = shortcutFromEvent(event);
     const action = shortcut && findAction(bindings, shortcut);
