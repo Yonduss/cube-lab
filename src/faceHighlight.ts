@@ -1,7 +1,7 @@
 import type { TwistyPlayer } from 'cubing/twisty';
 import type { BoxGeometry, BufferGeometry, Mesh, MeshBasicMaterial, Object3D } from 'three';
 import type { CubeFace } from './cubeControls';
-import type { PuzzleId } from './puzzles';
+import { puzzles, type PuzzleId } from './puzzles';
 
 const directions = {
   U: ['y', 1],
@@ -27,13 +27,23 @@ async function highlightGeometry(cube: Object3D, id: PuzzleId) {
     return { template, halfWidth: 1.5 };
   }
 
-  // The 2×2 renderer batches the stickers into a mesh rather than using cubie boxes.
-  const stickers = cube.children.find((child): child is Mesh<BufferGeometry> => (child as Mesh).isMesh);
-  if (!stickers) throw new Error('The 2×2 sticker geometry is unavailable.');
-  stickers.geometry.computeBoundingBox();
-  const bounds = stickers.geometry.boundingBox;
-  if (!bounds) throw new Error('The 2×2 sticker bounds are unavailable.');
-  const halfWidth = (bounds.max.x - bounds.min.x) * stickers.scale.x / 2;
+  // The geometry also contains floating hint stickers even when their materials are hidden.
+  let halfWidth = 0;
+  for (const child of cube.children) {
+    const mesh = child as Mesh<BufferGeometry>;
+    if (!mesh.isMesh || !Array.isArray(mesh.material)) continue;
+
+    const { geometry, material } = mesh;
+    const positions = geometry.getAttribute('position');
+    for (const group of geometry.groups) {
+      if (!material[group.materialIndex ?? 0]?.visible) continue;
+      for (let i = group.start; i < group.start + group.count; i++) {
+        const index = geometry.index?.getX(i) ?? i;
+        halfWidth = Math.max(halfWidth, Math.abs(positions.getX(index) * mesh.scale.x));
+      }
+    }
+  }
+  if (halfWidth === 0) throw new Error('Visible cube geometry is unavailable.');
   const [{ BoxGeometry }, { Mesh }, { MeshBasicMaterial }] = await Promise.all([
     import('three/src/geometries/BoxGeometry.js'),
     import('three/src/objects/Mesh.js'),
@@ -54,12 +64,14 @@ export async function addFaceHighlight(player: TwistyPlayer, id: PuzzleId, face:
   const vantages = [...await player.experimentalCurrentVantages()];
   const { template, halfWidth, dispose } = await highlightGeometry(cube, id);
 
-  const layerDepth = halfWidth * 2 / (id === '3x3x3' ? 3 : 2);
+  const width = halfWidth * 2;
+  const layerDepth = width / puzzles[id].layers;
+  const padding = width * (0.07 / 3);
   const [axis, sign] = directions[face];
   const center = cube.position.clone().set(0, 0, 0);
   center[axis] = sign * (halfWidth - layerDepth / 2);
-  const span = cube.scale.clone().setScalar(halfWidth * 2 + 0.07);
-  span[axis] = layerDepth + 0.07;
+  const span = cube.scale.clone().setScalar(width + padding);
+  span[axis] = layerDepth + padding;
 
   const theme = document.documentElement.dataset.theme;
   const light = theme === 'light' || (theme !== 'dark' && !matchMedia('(prefers-color-scheme: dark)').matches);
@@ -71,7 +83,7 @@ export async function addFaceHighlight(player: TwistyPlayer, id: PuzzleId, face:
   const edge = glow.clone();
   edge.color.setHex(light ? 0x164c9c : 0xffeab0);
   edge.opacity = light ? 0.88 : 0.54;
-  const edgeWidth = light ? 0.032 : 0.023;
+  const edgeWidth = width * ((light ? 0.032 : 0.023) / 3);
 
   const shell = template.clone(false);
   shell.name = 'face-layer-highlight';
