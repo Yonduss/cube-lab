@@ -308,6 +308,10 @@ h2 {
 .face-marker button[data-color='blue'] { --face-color: #26f; --face-ink: #fff; }
 .face-marker button[data-color='yellow'] { --face-color: #ff0; }
 
+.face-guide[data-puzzle='2x2x2'] button[data-color='orange'] { --face-color: #ff8000; }
+.face-guide[data-puzzle='2x2x2'] button[data-color='green'] { --face-color: #44ee00; }
+.face-guide[data-puzzle='2x2x2'] button[data-color='yellow'] { --face-color: #f4f400; }
+
 .face-marker-f,
 .face-marker-l {
   left: var(--guide-side);

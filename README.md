@@ -38,7 +38,7 @@ Use the buttons in **Turn controls** or press the shortcut shown on each keycap.
 | Camera | `0` to reset the view, `8` to toggle the rear view |
 | Cube orientation | `7` to rotate the front, `9` to flip the cube |
 
-Drag or swipe the cube to orbit the camera. In the default view, 3×3 face labels match their center stickers. The 2×2 has no center stickers, so its labels show directions in neutral colors. Select a label to highlight its layer. Rotate front and Flip cube change which face the move letters refer to. The viewer shows the three most recent moves.
+Drag or swipe the cube to orbit the camera. In the default view, 3×3 face labels match their center stickers. The 2×2 labels use its solved face colors and follow whole-cube rotations. Select a label to highlight its layer. Rotate front and Flip cube change which face the move letters refer to. The viewer shows the three most recent moves.
 
 To change a shortcut, open **Keyboard settings**, select a keycap, and press a new shortcut. Use **Save** to apply changes or **Cancel** to discard them. **Restore defaults** loads the default assignments for review before saving.
 

@@ -487,7 +487,14 @@ export function App({
             onLostPointerCapture={endOrbit}
           />
           {showGuide && (
-            <FaceGuide activeFace={highlightedFace} centers={position.patternData.CENTERS?.pieces} disabled={turning || controlsLocked} onHighlight={highlightFace} />
+            <FaceGuide
+              activeFace={highlightedFace}
+              centers={position.patternData.CENTERS?.pieces}
+              puzzle={id}
+              algorithm={algorithm}
+              disabled={turning || controlsLocked}
+              onHighlight={highlightFace}
+            />
           )}
           <div className="move-summary">
             {recentMoves.length > 0 && (
